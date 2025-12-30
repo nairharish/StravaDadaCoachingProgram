@@ -1,0 +1,206 @@
+  <script>
+  //Loader scripts
+    const loadingTaglines = [
+      "Lacing up your running shoes 🏃‍♂️",
+      "Checking your training vibes 💪",
+      "Warming up the muscles 🔥",
+      "Fetching your coaching journey 🚀",
+      "Almost there… no burpees, promise 😄"
+    ];
+
+    function rotateLoadingTagline() {
+      const el = document.getElementById("loadingTagline");
+      let index = 0;
+
+
+      return setInterval(() => {
+        el.innerText = loadingTaglines[index % loadingTaglines.length];
+        index++;
+      }, 2000);
+    }
+
+  //Loader Scripts end
+
+
+        const consentCheckbox = document.getElementById("consent");
+        const submitBtn = document.getElementById("submitBtn");
+        const userInfoDiv = document.getElementById("userInfo");
+
+        consentCheckbox.addEventListener("change", function () {
+          submitBtn.disabled = !this.checked;
+        });
+
+          // Fetch Google user info
+          google.script.run.withSuccessHandler(function(user) {
+            userInfoDiv.innerText = user.email;
+
+            // Pre-populate full name from email prefix
+            const emailPrefix = user.email.split("@")[0];
+            const formattedName = emailPrefix
+              .replace(/[._]/g, " ")
+              .replace(/\b\w/g, c => c.toUpperCase());
+
+            document.getElementById("fullName").value = formattedName;
+          }).getUserProfile();
+
+
+        // Handle submit
+        submitBtn.addEventListener("click", function () {
+          //basic validation - start
+
+          const fullNameValue = document.getElementById("fullName").value.trim();
+          if (!fullNameValue) {
+            alert("Please enter your full name.");
+            return;
+          }
+          if (
+            !document.getElementById("ageGroup").value ||
+            !document.getElementById("primarySport").value ||
+            !document.getElementById("experienceLevel").value ||
+            !document.getElementById("weeklyFrequency").value ||
+            !document.getElementById("primaryGoal").value
+          ) {
+            alert("Please fill all required fields.");
+            return;
+          }
+          //basic validation - end
+
+          const payload = {
+            consent: true,
+            programName: "Running Coaching Program",
+
+            fullName: fullNameValue,
+
+            ageGroup: document.getElementById("ageGroup").value,
+            gender: document.getElementById("gender").value,
+            city: document.getElementById("city").value,
+            primarySport: document.getElementById("primarySport").value,
+            experienceLevel: document.getElementById("experienceLevel").value,
+            weeklyFrequency: document.getElementById("weeklyFrequency").value,
+            primaryGoal: document.getElementById("primaryGoal").value,
+            targetEvent: document.getElementById("targetEvent").value
+
+          };
+
+          google.script.run.withSuccessHandler(function (response) {
+            if (response.status === "exists") {
+              alert("You are already registered for this program.");
+            } else {
+              document.getElementById("registrationScreen").style.display = "none";
+              document.getElementById("successScreen").style.display = "block";
+              bindConnectStravaHandler();
+
+            }
+          }).submitRegistration(payload);
+
+        });
+
+/*
+*/
+
+        function bindConnectStravaHandler() {
+          const btn = document.getElementById("connectStravaBtn");
+          if (!btn) return;
+
+          btn.addEventListener("click", function () {
+            btn.disabled = true;
+            btn.innerText = "Waiting for Strava…";
+
+            google.script.run.withSuccessHandler(function (authUrl) {
+              window.open(authUrl, "_blank");
+              startStravaPolling();
+            }).getStravaAuthUrl();
+          });
+        }
+
+        let stravaPollingStarted = false;
+
+        function startStravaPolling() {
+          if (stravaPollingStarted) return;
+          stravaPollingStarted = true;
+
+          const pollInterval = setInterval(function () {
+            google.script.run.withSuccessHandler(function (status) {
+              if (status === "Connected") {
+                clearInterval(pollInterval);
+                showPostStravaSuccess();
+              }
+            }).getStravaStatus();
+          }, 3000);
+        }
+
+        function showRegistrationScreen(){
+          document.getElementById("registrationScreen").style.display = "block";
+          document.getElementById("successScreen").style.display = "none";
+          document.getElementById("confirmationScreen").display = "none";
+        }
+
+        function showConnectStravaScreen(){
+          document.getElementById("registrationScreen").style.display = "none";
+          document.getElementById("successScreen").style.display = "block";
+          document.getElementById("confirmationScreen").display = "none";
+        }
+
+        //Update UI After Strava Connect
+        function showPostStravaSuccess() {
+          document.getElementById("registrationScreen").style.display = "none";
+          document.getElementById("successScreen").style.display = "none";
+          document.getElementById("confirmationScreen").style.display = "block";
+        }
+
+        let loadingInterval;
+
+        //window.load
+        window.addEventListener("load", function () {
+        //hideAllScreens();
+          loadingInterval = rotateLoadingTagline();
+
+          google.script.run
+            .withSuccessHandler(function (result) {
+              clearInterval(loadingInterval);
+              document.getElementById("loadingScreen").style.display = "none";
+              handleOnboardingState(result);
+            })
+            .getUserOnboardingState();
+        });
+
+        function handleOnboardingState(result) {
+          //hideAllScreens();
+          //document.getElementById("divDebug").innerText = result.state;
+
+          //result.state;
+
+          //tested ok
+          if (result.state === "NOT_REGISTERED") {
+            showRegistrationScreen();
+            return;
+          }
+
+          if (result.state === "REGISTERED_NOT_CONNECTED") {
+            showConnectStravaScreen();
+            bindConnectStravaHandler();
+            return;
+          }
+
+          if (result.state === "COMPLETED") {
+            showPostStravaSuccess();
+            return;
+          }
+        }
+
+      function hideAllScreens() {
+        const screens = [
+          "registrationScreen",
+          "successScreen",
+          "loadingScreen"
+        ];
+
+        screens.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.style.display = "none";
+          }
+        });
+      }
+
+    </script>

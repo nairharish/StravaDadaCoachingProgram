@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+ 
+    <?!= HtmlService.createHtmlOutputFromFile('styles').getContent(); ?>
+
+  </head>
+
+<body>
+  <!-- Loading-->
+    <div id="loadingScreen" class="loading-screen">
+      <div class="loader-card">
+        <div class="spinner"></div>
+
+        <h3>Getting things ready…</h3>
+
+        <p id="loadingTagline">
+          Lacing up your running shoes 🏃‍♂️
+        </p>
+      </div>
+    </div>
+  <!-- Loading - ends -->
+
+  <!-- Main -->
+  <div class="card">
+    <h2>Dada's Coaching Program Registration</h2>
+    
+    <div id="divDebug"></div>
+
+    <div class="subtitle">
+      Join Dada's Coaching Program by completing the details below
+    </div>
+
+    <!-- Registration - start-->  
+      <div id="registrationScreen">
+          <div class="user-info">
+            Logged in as <strong><span id="userInfo">Loading...</span></strong>
+          </div>
+
+          <div class="section basic-info">
+              <div class="section-title">Basic Information</div>
+              <div class="subtitle" style="margin-bottom: 16px;">
+                Tell us a bit about yourself so we can personalize your coaching
+              </div>
+
+              <div class="grid">
+                <div class="field full-width">
+                  <label>Full Name *</label>
+                  <input type="text" id="fullName" required>
+                </div>
+
+              <div class="field">
+                <label>Age Group*</label>
+                <select id="ageGroup">
+                  <option value="">Select</option>
+                  <option value="<18">&lt;18</option>
+                  <option value="18-25">18–25</option>
+                  <option value="26-35">26–35</option>
+                  <option value="36-45">36–45</option>
+                  <option value="46-55">46–55</option>
+                  <option value="55+">55+</option>
+                </select>
+              </div>
+
+                <div class="field">
+                  <label>Gender (Optional)</label>
+                  <select id="gender">
+                    <option value="">Prefer not to say</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                </div>
+
+                <div class="field full-width">
+                  <label>City / Location*</label>
+                  <input type="text" id="city" placeholder="e.g. Ahmedabad">
+                </div>
+              </div>
+          </div>
+
+          <div class="section training-bg">
+            <div class="section-title">Training Background</div>
+            <div class="subtitle" style="margin-bottom: 16px;">
+              Your current training level helps us tailor the program
+            </div>
+            <div class="grid">
+              <div class="field">
+                <label>Primary Sport</label>
+                <select id="primarySport">
+                  <option value="">Select</option>
+                  <option value="Running">Running</option>
+                  <option value="Cycling">Cycling</option>
+                  <option value="Triathlon">Triathlon</option>
+                  <option value="Fitness">Fitness / Conditioning</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label>Experience Level</label>
+                <select id="experienceLevel">
+                  <option value="">Select</option>
+                  <option value="Beginner">Beginner (0–6 months)</option>
+                  <option value="Intermediate">Intermediate (6–24 months)</option>
+                  <option value="Advanced">Advanced (2+ years)</option>
+              </select>
+              </div>
+
+              <div class="field full-width">
+                <label>Weekly Training Frequency</label>
+                <select id="weeklyFrequency">
+                  <option value="">Select</option>
+                  <option value="1-2">1–2 days</option>
+                  <option value="3-4">3–4 days</option>
+                  <option value="5+">5+ days</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="section coaching-goals">
+            <div class="section-title">Coaching Goals</div>
+            <div class="subtitle" style="margin-bottom: 16px;">
+              Understanding your goals helps us align the coaching approach
+            </div>
+
+            <div class="grid">
+              <div class="field full-width">
+                <label>Primary Goal</label>
+                <select id="primaryGoal">
+                  <option value="">Select</option>
+                  <option value="Endurance">Improve endurance</option>
+                  <option value="Speed">Improve pace / speed</option>
+                  <option value="Weight Loss">Weight loss / fitness</option>
+                  <option value="Race Prep">Race preparation</option>
+                  <option value="Habit">Habit building</option>
+                </select>
+              </div>
+
+              <div class="field full-width">
+                <label>Target Event (Optional)</label>
+                <input type="text" id="targetEvent" placeholder="e.g. Ahmedabad Marathon 2026">
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Program</label>
+            <input type="text" value="Running Performance Coaching Program" disabled>
+          </div>
+
+          <div class="consent-field">
+            <input type="checkbox" id="consent">
+            <label for="consent">
+              I consent to share my data for coaching purposes
+            </label>
+          </div>
+          <div style="font-size:12px; color:#666; margin-top:8px;">
+            Your data is used only for coaching and is never shared externally.
+          </div>
+
+
+          <div id="successMessage" style="display:none; margin-top:16px; color:#188038; font-weight:500;">
+            ✅ You’re successfully registered for the coaching program.
+          </div>
+
+          <button id="submitBtn" disabled>Register for Coaching Program</button>
+      </div>
+    <!-- Registration Section - end-->  
+
+    <!-- Strava Section - start-->
+      <div id="successScreen" style="display:none;">
+        <div class="success-container">
+
+          <h2>🎉 Registration Successful</h2>
+
+          <div class="subtitle" style="margin-bottom:24px;">
+            You’re officially enrolled in the Performance Coaching Program.
+          </div>
+
+          <div class="section coaching-goals">
+            <div class="section-title">Next Step: Connect with Strava</div>
+
+            <div class="subtitle" style="margin-bottom:16px;">
+              Connecting Strava allows us to analyze your training data and personalize your coaching experience.
+            </div>
+
+          <button id="connectStravaBtn" class="strava-connect-btn">
+            <img
+              src="https://raw.githubusercontent.com/nairharish/StravaDadaCoachingProgram/refs/heads/main/btn_strava_connect_with_white.png"
+              alt="Strava"
+              class="strava-logo"
+            />
+          </button>
+
+
+            <div style="font-size:12px; color:#666; margin-top:10px;">
+              Powered by Strava
+            </div>
+            <div style="font-size:12px; color:#666; margin-top:8px;">
+              By connecting Strava, you allow this app to access your activity data
+              for coaching and analysis purposes only. You can revoke access at any time
+              from your Strava account settings.
+            </div>
+
+
+          </div>
+
+        </div>
+      </div>
+    <!-- Strava Section - ends-->
+
+    <!-- Confirmation Section -->
+    <div id="confirmationScreen" style="display:none">
+        <div class="card">
+          <h2>🎉 You're All Set!</h2>
+          <h3>Strava connected successfully</h3>
+
+          <div class="subtitle" style="margin-bottom:24px;">
+            Your Strava account has been successfully connected.
+          </div>
+
+          <div class="section coaching-goals">
+            <div class="section-title">What Happens Next</div>
+
+            <p style="color:#555; line-height:1.6;">
+              Dada and the coaching team will review your profile and training data
+              and reach out to you shortly to take this forward.
+            </p>
+
+            <p style="color:#555; margin-top:12px;">
+              You don’t need to do anything else right now.
+            </p>
+          </div>
+
+          <div style="font-size:12px; color:#666; margin-top:16px;">
+            This app uses the Strava API. Data provided by Strava.
+          </div>
+        </div>
+      </div>  
+      <!-- Confirmation Section - ends-->
+
+    </div>
+  <!-- Main - ends -->
+
+    <?!= HtmlService.createHtmlOutputFromFile('scripts').getContent(); ?>
+
+  </body>
+</html>
